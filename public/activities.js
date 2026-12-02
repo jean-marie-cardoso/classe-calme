@@ -17,7 +17,7 @@ window.ClasseCalmeActivities = Object.freeze([
   Object.freeze({"id":"4/04","title":"4e · S04 · La lampe change avec les usages","correction":true}),
   Object.freeze({"id":"4/05","title":"4e · S05 · Choisir une lampe qui dure","correction":true}),
   Object.freeze({"id":"4/07","title":"4e · S07 · Le ventilateur et sa chaîne d’énergie","correction":true}),
-  Object.freeze({"id":"4/08","title":"4e · S08 · Une pièce cassée peut se remplacer","correction":true}),
+  Object.freeze({"id":"4/08","title":"4e · S08 · Renforcer une étagère fragile","correction":true}),
   Object.freeze({"id":"4/10","title":"4e · S10 · Les données d’une salle","correction":true}),
   Object.freeze({"id":"4/11","title":"4e · S11 · Un capteur rejoint le réseau","correction":true}),
   Object.freeze({"id":"4/13","title":"4e · S13 · Une lumière qui réagit","correction":true}),
