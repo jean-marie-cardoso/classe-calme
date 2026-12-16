@@ -4,6 +4,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const documents = [];
 const personalDisplay = Boolean(window.ClasseCalmeAuth);
 const preferencesKey = 'classe-calme.preferences.v1';
+const QUIET_RECOVERY_MS = 1000;
 let activeId = null, nextId = 1, projection = false, noticeTimer;
 let stream = null, context = null, source = null, analyser = null, samples = null;
 let timer = null, starting = false, microphoneSession = 0;
@@ -296,9 +297,9 @@ function sampleNoise() {
       if (now - loudSince >= +$('delay').value * 1000) showAlarm(true);
     } else loudSince = null;
   } else {
-    if (level < threshold - 5) {
+    if (level < threshold) {
       quietSince ??= now;
-      if (now - quietSince >= 3000) showAlarm(false);
+      if (now - quietSince >= QUIET_RECOVERY_MS) showAlarm(false);
     } else quietSince = null;
   }
   $('badgeText').textContent = alarmed ? 'Bruit élevé' : loudSince !== null ? 'Bruit élevé…' : 'Micro actif';
