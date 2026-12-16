@@ -248,7 +248,9 @@ function togglePause() {
 }
 function sampleNoise() {
   const now = performance.now();
-  if (now - lastTick > 700) loudSince = quietSince = null;
+  const elapsed = Math.max(100, now - lastTick);
+  // Background tabs can sample once per second; a real interruption resets detection.
+  if (elapsed > 2500) loudSince = quietSince = null;
   lastTick = now;
   if (!stream) { showAlarm(now < testUntil); return; }
   if (context.state !== 'running' || stream.getAudioTracks().some(track => track.muted)) {
@@ -268,7 +270,8 @@ function sampleNoise() {
   let sum = 0;
   for (const sample of samples) sum += sample * sample;
   const db = 20 * Math.log10(Math.max(1e-6, Math.sqrt(sum / samples.length)));
-  level = .65 * level + .35 * clamp((db + 75) / 65 * 100, 0, 100);
+  const retained = Math.pow(.65, elapsed / 100);
+  level = retained * level + (1 - retained) * clamp((db + 75) / 65 * 100, 0, 100);
   $('level').style.width = level + '%';
   document.querySelector('.meter').setAttribute('aria-valuenow', Math.round(level));
   const threshold = +$('threshold').value;

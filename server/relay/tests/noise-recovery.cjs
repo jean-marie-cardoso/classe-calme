@@ -68,6 +68,14 @@ function fixture(personal, threshold = 25, delay = 3) {
   }
   return {
     advance, noise, element,
+    advanceThrottled(ms) {
+      now += ms;
+      for (const [id, timer] of [...timers]) {
+        if (timer.at > now) continue;
+        if (timer.repeat) timer.at = now + timer.repeat; else timers.delete(id);
+        timer.fn();
+      }
+    },
     setLevel(value) { rawLevel = value; },
     start: () => element('mic').onclick(),
     stop: () => window.ClasseCalmeDisplay.stopMicrophone(),
@@ -100,6 +108,19 @@ function fixture(personal, threshold = 25, delay = 3) {
       await f.stop();
     }
   }
+  const background = fixture(true);
+  background.setLevel(24); await background.start(); background.advance(500);
+  background.setLevel(40);
+  for (let second = 0; second < 3; second++) background.advanceThrottled(1000);
+  assert.equal(background.alarm, false, 'background detection retains the configured loud delay');
+  background.advanceThrottled(1000);
+  assert.equal(background.alarm, true, 'background noise can still activate red');
+  background.setLevel(24);
+  for (let second = 0; second < 3; second++) background.advanceThrottled(1000);
+  assert.equal(background.alarm, false, 'one-second background samples must not keep red stuck');
+  background.setLevel(40); background.advanceThrottled(8000);
+  assert.equal(background.alarm, false, 'a long suspension does not count as sustained noise');
+  await background.stop();
   const manual = fixture(false); await manual.start();
   manual.element('test').onclick(); manual.advance(2000);
   assert.equal(manual.alarm, true, 'an explicit five-second test retains its duration');
