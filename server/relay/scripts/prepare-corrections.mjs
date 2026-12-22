@@ -119,10 +119,10 @@ async function main() {
     }
     const bonus = route.startsWith('bonus/');
     const [grade, routeNumber] = bonus ? route.slice(6).split('-') : route.split('/');
-    // Les pages du labo gardent leur adresse quand une séquence change de rang.
+    // Le numéro du dossier, le lien court et la page du labo doivent correspondre.
     const reserve = activity.reserve === true;
     const shortCode = activity.code;
-    if (!bonus && (!/^[345]\d{2}$/.test(shortCode) || shortCode[0] !== grade ||
+    if (!bonus && (!/^[345]\d{2}$/.test(shortCode) || shortCode !== grade + routeNumber ||
       (!reserve && !activity.title.startsWith(grade+'e · S'+shortCode.slice(1)+' · ')) ||
       (reserve && shortCode[1] !== '9'))) throw Error(route+' : code annuel invalide.');
     const number = bonus || reserve ? routeNumber : shortCode.slice(1);
