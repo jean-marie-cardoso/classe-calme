@@ -10,7 +10,8 @@ const outputPath = path.resolve(path.dirname(scriptPath), '../../../public/activ
 
 export async function writeActivities(activities) {
   if (!Array.isArray(activities) || !activities.length) throw new Error('Liste des activités vide.');
-  activities = activities.filter(item => !/^(projets|exposes)\//.test(item.id)).concat([{"id": "projets/5", "title": "5e · Projet maison 3D et réseau", "correction": false}, {"id": "projets/4", "title": "4e · Projet Pong à deux et réseau", "correction": false}, {"id": "projets/3", "title": "3e · Projet objet 3D", "correction": false}, {"id": "exposes/5", "title": "5e · Exposé : un objet du quotidien", "correction": false}, {"id": "exposes/4", "title": "4e · Exposé : une technologie du téléphone", "correction": false}, {"id": "exposes/3", "title": "3e · Exposé : fabriquer ou réparer", "correction": false}]);
+  activities = activities.filter(item => !/^(projets|exposes)\//.test(item.id)).concat([{"id": "projets/5", "title": "5e · S20 · Projet maison 3D et réseau", "correction": false}, {"id": "projets/4", "title": "4e · S18 · Projet Pong à deux et réseau", "correction": false}, {"id": "projets/3", "title": "3e · S19 · Projet objet 3D", "correction": false}, {"id": "exposes/5", "title": "5e · S19 · Exposé : un objet du quotidien", "correction": false}, {"id": "exposes/4", "title": "4e · S17 · Exposé : une technologie du téléphone", "correction": false}, {"id": "exposes/3", "title": "3e · S17 et S20 · Exposé : fabriquer ou réparer", "correction": false}]);
+  activities.sort((a,b) => a.title.localeCompare(b.title, 'fr', {numeric:true}));
   const seen = new Set();
   const entries = activities.map(({ id, title, correction = true }) => {
     if (typeof id !== 'string' || !/^(?:[345]\/\d{2}|bonus\/[345]-\d{2}|(?:projets|exposes)\/[345])$/.test(id) || seen.has(id)) throw new Error('Activité invalide.');

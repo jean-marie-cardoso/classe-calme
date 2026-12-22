@@ -118,17 +118,36 @@ async function main() {
       throw new Error(`${route} : titre absent ou invalide.`);
     }
     const bonus = route.startsWith('bonus/');
-    const [grade, number] = bonus ? route.slice(6).split('-') : route.split('/');
-    if (number === '00') throw new Error(`${route} : numéro d'activité invalide.`);
+    const [grade, routeNumber] = bonus ? route.slice(6).split('-') : route.split('/');
+    // Les pages du labo gardent leur adresse quand une séquence change de rang.
+    const reserve = activity.reserve === true;
+    const shortCode = activity.code;
+    if (!bonus && (!/^[345]\d{2}$/.test(shortCode) || shortCode[0] !== grade ||
+      (!reserve && !activity.title.startsWith(grade+'e · S'+shortCode.slice(1)+' · ')) ||
+      (reserve && shortCode[1] !== '9'))) throw Error(route+' : code annuel invalide.');
+    const number = bonus || reserve ? routeNumber : shortCode.slice(1);
+    if (number === '00' || routeNumber === '00') throw new Error(`${route} : numéro d'activité invalide.`);
     const identifier = `${grade}${bonus ? 'B' : 'S'}${number}`;
     const activityPath = containedPath(activityDirectory, `${route}/index.html`, route);
-    const metadata = readCourseMetadata(await readFile(activityPath, 'utf8'), route);
-    const sourceDirectory = await correctionDirectory(courseDirectory, metadata, route, grade, number, identifier, bonus);
-    const expectedFilename = `02_Corrige_eleve_Pronote_${identifier}.pdf`;
-    const matches = (await readdir(sourceDirectory, { withFileTypes: true }))
-      .filter(entry => entry.isFile() && entry.name === expectedFilename);
-    if (matches.length !== 1) throw new Error(`${route} : correction élève absente ou ambiguë.`);
-    const bytes = await readFile(path.join(sourceDirectory, matches[0].name));
+    let metadata = readCourseMetadata(await readFile(activityPath, 'utf8'), route);
+    if (bonus && !metadata) {
+      const projects = JSON.parse(await readFile(path.join(courseDirectory, 'Site interactif', 'src', 'bonus.json'), 'utf8'));
+      metadata = projects.find(item => item.route === routeWithSlash);
+      if (!metadata?.source?.endsWith('_'+identifier+'.docx')) throw Error(route+' : projet sans source.');
+    }
+    let bytes;
+    if (reserve) {
+      // Les six ateliers hors progression restent dans le stockage privé.
+      if (bonus || !metadata?.reserve || metadata.route !== routeWithSlash) throw Error(route+' : réserve incohérente.');
+      bytes = await readFile(containedPath(assetsDirectory, route+'.pdf', route));
+    } else {
+      const sourceDirectory = await correctionDirectory(courseDirectory, metadata, route, grade, number, identifier, bonus);
+      const expectedFilename = `02_Corrige_eleve_Pronote_${identifier}.pdf`;
+      const matches = (await readdir(sourceDirectory, { withFileTypes: true }))
+        .filter(entry => entry.isFile() && entry.name === expectedFilename);
+      if (matches.length !== 1) throw new Error(`${route} : correction élève absente ou ambiguë.`);
+      bytes = await readFile(path.join(sourceDirectory, matches[0].name));
+    }
     if (bytes.length < 6 || bytes.length > maximumPdfBytes || bytes.subarray(0, 5).toString('ascii') !== '%PDF-') {
       throw new Error(`${route} : PDF invalide ou supérieur à 15 Mio.`);
     }
